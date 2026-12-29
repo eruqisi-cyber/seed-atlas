@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18251e">
+<title>Seed Atlas · 我的世界种子工具箱</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#1b2820;--line:#34463a;--green:#82c879;--muted:#b3c1b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#263d2c 0,transparent 35%),var(--bg);color:#edf4ed;font:16px system-ui,"Noto Sans SC",sans-serif}
+header{padding:28px 18px 20px;max-width:1050px;margin:auto}h1{margin:0;font-size:30px}header p{color:var(--muted);line-height:1.6;margin:8px 0 0}
+main{max-width:1050px;margin:auto;padding:0 16px 40px;display:grid;gap:14px}
+.card{background:linear-gradient(145deg,#1d2b22,#17221b);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted);font-size:14px;line-height:1.6}
+label{display:block;color:#c9d6ca;font-size:14px;margin:12px 0 6px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid #526756;padding:11px 12px;background:#101a14;color:#f3f7f3;width:100%}
+button,a.btn{cursor:pointer;background:#315d37;border:1px solid #54895b;color:white;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;padding:12px 14px;border-radius:10px;font-weight:650}
+button.secondary,a.secondary{background:#26372b;border-color:#465b49}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1;min-width:135px}
+.result{margin-top:12px;padding:12px;background:#0e1711;border:1px solid #35483a;border-radius:10px;line-height:1.7;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:650px){.grid,.row{grid-template-columns:1fr}h1{font-size:26px}}
+.small{font-size:12px;color:#9eafa1}
+a{color:#a8dda0}.seeditem{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #34463a;overflow-wrap:anywhere}
+</style></head>
+<body>
+<header><h1>🌱 Seed Atlas</h1><p>我的世界种子地图中文工具箱 · Java / 基岩版<br>地图生成交给成熟的种子地图引擎，常用计算和种子收藏在这里完成。</p></header>
+<main>
+<section class="card">
+<h2>打开种子地图</h2>
+<p class="muted">使用 Seeder 的在线地图引擎查看生物群系、结构与种子。它支持 Java 和基岩版；基岩版部分结构与出生点存在预测误差，进游戏前请核对。</p>
+<div class="row"><div><label for="edition">游戏版本</label><select id="edition"><option>Java版</option><option>基岩版</option></select></div><div><label for="mcver">版本号（自行在地图中选择）</label><input id="mcver" placeholder="例如 1.21.11 / 1.26"></div></div>
+<label for="seed">世界种子（可选，先填在这里方便复制）</label><input id="seed" placeholder="输入数字或文字种子">
+<div class="actions"><button id="copySeed">复制种子</button><a class="btn" href="https://www.mcseeder.com/" target="_blank" rel="noopener">打开 Seeder 地图</a></div>
+<div class="small">提示：打开地图后，在地图自身的种子输入框中粘贴种子，并选择对应游戏版本。</div>
+</section>
+<div class="grid">
+<section class="card">
+<h2>下界坐标换算</h2><p class="muted">主世界与下界水平坐标按 8:1 换算。Y 高度不参与换算。</p>
+<label>换算方向</label><select id="direction"><option value="toNether">主世界 → 下界</option><option value="toOverworld">下界 → 主世界</option></select>
+<div class="row"><div><label>X</label><input id="x" type="number" value="800"></div><div><label>Z</label><input id="z" type="number" value="-400"></div></div>
+<div class="actions"><button id="calcPortal">计算坐标</button></div><div class="result" id="portalResult">结果会显示在这里。</div>
+</section>
+<section class="card">
+<h2>坐标与区块</h2><p class="muted">将方块坐标换算为区块坐标（每区块 16×16 格）。负坐标也会按游戏规则向下取整。</p>
+<div class="row"><div><label>X</label><input id="bx" type="number" value="-1"></div><div><label>Z</label><input id="bz" type="number" value="32"></div></div>
+<div class="actions"><button id="calcChunk">计算区块</button></div><div class="result" id="chunkResult">结果会显示在这里。</div>
+</section>
+</div>
+<section class="card">
+<h2>我的种子收藏</h2><p class="muted">只保存在当前浏览器设备中，不会上传。清除浏览器数据可能导致收藏丢失。</p>
+<label>收藏备注</label><input id="note" placeholder="例如：出生点附近有樱花树林">
+<div class="actions"><button id="saveSeed">保存当前种子</button><button class="secondary" id="exportSeeds">导出收藏 JSON</button></div>
+<div id="saved" class="result">还没有收藏的种子。</div>
+</section>
+<section class="card">
+<h2>使用说明与准确性</h2>
+<ul class="muted">
+<li>先选择 Java 或基岩版，再在 Seeder 地图中选择对应的精确游戏版本。</li>
+<li>地图中的结构标记是种子算法预测，不等于已经在存档中生成；基岩版尤其需要进游戏核对。</li>
+<li>下界坐标换算和区块坐标计算由本页面本地完成。</li>
+<li>Seed Atlas 不是 Mojang、Microsoft 或 Minecraft 官方产品。</li>
+</ul>
+<p class="small">第三方地图引擎：Seeder（TrinTragula）。本页面为独立中文辅助工具，不复制其闭源代码。</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$("copySeed").onclick=async()=>{const s=$("seed").value;if(!s){alert("先输入种子");return}try{await navigator.clipboard.writeText(s);alert("已复制")}catch(e){$("seed").select();alert("请长按输入框复制")}};
+$("calcPortal").onclick=()=>{let x=Number($("x").value),z=Number($("z").value),k=$("direction").value==="toNether"?8:1/8;let a=Math.floor(x/k),b=Math.floor(z/k);$("portalResult").textContent=`目标 X：${a}，Z：${b}（按区块坐标向下取整）`};
+$("calcChunk").onclick=()=>{let x=Number($("bx").value),z=Number($("bz").value);$("chunkResult").textContent=`区块 X：${Math.floor(x/16)}，区块 Z：${Math.floor(z/16)}；区块内坐标 X：${((x%16)+16)%16}，Z：${((z%16)+16)%16}`};
+function load(){let arr=JSON.parse(localStorage.getItem("seedAtlasSeeds")||"[]");$("saved").innerHTML=arr.length?arr.map((v,i)=>`<div class="seeditem"><span><b>${escapeHtml(v.seed)}</b><br><span class="small">${escapeHtml(v.note||"无备注")} · ${escapeHtml(v.edition)}</span></span><button class="secondary" data-del="${i}" style="width:auto">删除</button></div>`).join(""):"还没有收藏的种子。";document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{arr.splice(Number(b.dataset.del),1);localStorage.setItem("seedAtlasSeeds",JSON.stringify(arr));load()})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("saveSeed").onclick=()=>{let seed=$("seed").value.trim();if(!seed){alert("先输入种子");return}let arr=JSON.parse(localStorage.getItem("seedAtlasSeeds")||"[]");arr.unshift({seed,note:$("note").value,edition:$("edition").value});localStorage.setItem("seedAtlasSeeds",JSON.stringify(arr));$("note").value="";load()};
+$("exportSeeds").onclick=()=>{let blob=new Blob([JSON.stringify(JSON.parse(localStorage.getItem("seedAtlasSeeds")||"[]"),null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="seed-atlas-favorites.json";a.click();URL.revokeObjectURL(a.href)};
+load();
+</script></body></html>
